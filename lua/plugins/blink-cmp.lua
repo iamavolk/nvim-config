@@ -68,6 +68,7 @@ return {
         sources = {
             min_keyword_length = 3,
             default = { "lsp", "path", "snippets", "buffer" },
+            providers = { lsp = { fallbacks = {} } },
         },
 
         snippets = { preset = "luasnip" },
