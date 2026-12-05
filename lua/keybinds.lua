@@ -267,6 +267,11 @@ set("i", "<C-i>", "<Tab>", { desc = "" })
 set("n", "<leader><leader>n", function ()
     vim.diagnostic.jump({count = 1})
 end, { desc = "" })
+
 set("n", "<leader><leader>p", function ()
     vim.diagnostic.jump({count = -1})
 end, { desc = "" })
+
+set("n", "<C-m><C-d>", function ()
+    require("render-markdown").toggle()
+end, { desc = "TODO" })
