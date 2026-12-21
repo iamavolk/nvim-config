@@ -3,19 +3,8 @@ return {
     event = "VeryLazy",
     dependencies = {
         { "nvim-lua/plenary.nvim" },
-        { -- If encountering errors, see telescope-fzf-native README for installation instructions
-            "nvim-telescope/telescope-fzf-native.nvim",
-
-            -- `build` is used to run some command when the plugin is installed/updated.
-            -- This is only run then, not every time Neovim starts up.
-            build = "make",
-
-            -- `cond` is a condition used to determine whether this plugin should be
-            -- installed and loaded.
-            cond = function()
-                return vim.fn.executable("make") == 1
-            end,
-        },
+        { "jonarrien/telescope-cmdline.nvim" },
+        { "nvim-telescope/telescope-fzf-native.nvim" },
         { "nvim-telescope/telescope-ui-select.nvim" },
         { "nvim-tree/nvim-web-devicons", enabled = vim.g.have_nerd_font },
     },
@@ -37,7 +26,6 @@ return {
         end
 
         require("telescope").setup({
-            -- `:help telescope.setup()`
             defaults = {
                 layout_strategy = "vertical",
                 -- border = false,
@@ -54,18 +42,30 @@ return {
                         ["<Left>"] = "remove_selection",
                         ["<C-e>"] = "preview_scrolling_down",
                         ["<C-y>"] = "preview_scrolling_up",
+                        ["<C-u>"] = false,
                     },
                 },
             },
             -- pickers = {}
             extensions = {
                 ["ui-select"] = { require("telescope.themes").get_dropdown() },
+                -- cmdline has its own structure for options
+                cmdline = {
+                    picker = require("telescope.themes").get_ivy({
+                        previewer = false,
+                    }),
+                    output_pane = {
+                        enabled = true,
+                        min_lines = 0,
+                    },
+                },
             },
         })
 
         -- Enable Telescope extensions if they are installed
         pcall(require("telescope").load_extension, "fzf")
         pcall(require("telescope").load_extension, "ui-select")
+        pcall(require("telescope").load_extension, "cmdline")
 
         -- Set numbers in the preview
         vim.api.nvim_create_autocmd("User", {
@@ -80,7 +80,7 @@ return {
         vim.keymap.set("n", "<leader>sh", builtin.help_tags, { desc = "[S]earch [H]elp" })
         vim.keymap.set("n", "<leader>sk", builtin.keymaps, { desc = "[S]earch [K]eymaps" })
         vim.keymap.set("n", "<leader>f", builtin.find_files, { desc = "[S]earch [F]iles" })
-        vim.keymap.set("n", "<leader>ss", builtin.builtin, { desc = "[S]earch [S]elect Telescope" })
+        vim.keymap.set("n", "<leader>ss", builtin.builtin, { desc = "[S]earch [S]rlect Telescope" })
         vim.keymap.set({ "n", "v" }, "<leader>sw", builtin.grep_string, { desc = "[S]earch current [W]ord" })
         vim.keymap.set("n", "<leader>sg", builtin.live_grep, { desc = "[S]earch by [G]rep" })
         vim.keymap.set("n", "<leader>sd", builtin.diagnostics, { desc = "[S]earch [D]iagnostics" })
@@ -179,12 +179,11 @@ return {
             end,
         })
 
-        vim.keymap.set(
-            "n",
-            "<leader>b",
+        vim.keymap.set( "n", "<leader>bb",
             -- function() builtin.buffers(require('telescope.themes').get_ivy({
             function()
                 builtin.buffers(require("telescope.themes").get_dropdown({
+                -- builtin.buffers(require("telescope.themes").get_ivy({
                     previewer = false,
                 }))
             end,
@@ -192,7 +191,7 @@ return {
         )
 
         -- Override default behavior and theme when searching
-        vim.keymap.set("n", "<leader>/", function()
+        vim.keymap.set("n", "<leader>hi", function()
             -- Pass a "theme" to the picker to change style
             builtin.current_buffer_fuzzy_find(require("telescope.themes").get_ivy({
                 -- winblend = 20,
@@ -200,18 +199,21 @@ return {
             }))
         end, { desc = "[/] Fuzzily search in current buffer" })
 
-        vim.keymap.set("n", "<leader>s/", function()
+        vim.keymap.set("n", "<leader>hl", function()
             builtin.live_grep({
                 grep_open_files = true,
                 prompt_title = "Live Grep in Open Files",
             })
-        end, { desc = "[S]earch [/] in Open Files" })
+        end, { desc = "grep in opened files" })
 
-        vim.keymap.set("n", "<leader>sn", function()
+        vim.keymap.set("n", "<leader>hn", function()
             builtin.find_files(require("telescope.themes").get_dropdown({
                 cwd = vim.fn.stdpath("config"),
             }))
-        end, { desc = "[S]earch [N]eovim files" })
+        end, { desc = "search nvim config" })
+
+        vim.keymap.set("n", "<M-x>", "<cmd>Telescope cmdline<CR>", { desc = "" })
+
     end,
 }
 -- vim: ts=4 sts=4 sw=4 et

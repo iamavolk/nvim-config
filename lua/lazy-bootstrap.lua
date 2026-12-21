@@ -19,30 +19,34 @@ vim.opt.rtp:prepend(lazypath)
 
 local scheme = "kanagawa-paper-ink"
 
-require("lazy").setup({
-    -- require 'plugins.colorschemes.kanagawa',
-    require("plugins.colorschemes.kanagawa-paper"),
-    require("plugins.colorschemes.koda"),
-    require("plugins.gitsigns"),
-    require("plugins.inc-rename"),
-    require("plugins.indent-blankline-nvim"),
-    require("plugins.mini-statusline"),
-    require("plugins.nvim-lspconfig"),
-    require("plugins.nvim-treesitter"),
-    require("plugins.telescope"),
-    require("plugins.ultimate-autopair"),
-    require("plugins.vimade"),
-    require("plugins.which-key"),
-    require("plugins.yazi-nvim"),
-    -- require 'plugins.nvim-treesitter-textobjects',
-    require("plugins.marks"),
-    require("plugins.nvim-surround"),
-    require("plugins.blink-cmp"),
-    require("plugins.fidget"),
-    require("plugins.codediff"),
-    require("plugins.render-markdown"),
-    require("plugins.dev"),
-}, { install = { colorscheme = { scheme } } })
+require("lazy").setup(
+    {
+        require("plugins.colorschemes.kanagawa-paper"),
+        require("plugins.colorschemes.koda"),
+        require("plugins.gitsigns"),
+        require("plugins.inc-rename"),
+        require("plugins.indent-blankline-nvim"),
+        require("plugins.mini-statusline"),
+        require("plugins.nvim-lspconfig"),
+        require("plugins.nvim-treesitter"),
+        require("plugins.telescope"),
+        require("plugins.ultimate-autopair"),
+        require("plugins.vimade"),
+        require("plugins.which-key"),
+        require("plugins.yazi-nvim"),
+        require("plugins.marks"),
+        require("plugins.nvim-surround"),
+        require("plugins.blink-cmp"),
+        require("plugins.fidget"),
+        require("plugins.codediff"),
+        require("plugins.render-markdown"),
+        require("plugins.dev"),
+        -- require("plugins.juu"),
+    },
+    {
+        install = { colorscheme = { scheme } }
+    }
+)
 
 -- vim.cmd.colorscheme(scheme)
 -- vim: ts=4 sts=4 sw=4 et
