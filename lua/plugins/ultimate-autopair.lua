@@ -6,10 +6,8 @@ return {
     opts = {
         { "$", "$", fly = true, dosuround = true, newline = false, space = true, ft = { "markdown", "typst" } },
         { "$$", "$$", fly = true, dosuround = true, newline = true, space = true, ft = { "markdown" } },
-        { "_", "_", fly = false, dosuround = true, newline = false, space = true, ft = { "markdown" } },
         { "**", "**", fly = true, dosuround = true, newline = false, space = true, ft = { "markdown" } },
         { "<", ">", fly = true, dosuround = true, newline = true, space = true, ft = { "markdown" } },
-        -- { "'", "'", fly=true, dosuround = true, newline = false, space = false, ft = { "rust" } },
 
         config_internal_pairs = {
             { "'", "'", nft = { "tex", "rust", "systemverilog" } },
@@ -17,9 +15,9 @@ return {
         },
 
         fastwarp = { map = "<A-f>", rmap = "<A-b>" },
-        bs = { map = { "<BS>", "<C-h>" } },
-        cr = { map = "<C-m>" },
-        close = { map = "<A-a>" },
+        bs       = { map = { "<BS>", "<C-h>" } },
+        cr       = { map = "<C-m>" },
+        close    = { map = "<A-a>" },
         -- tabout = { enable = true, map = '<C-e>', hopout = true },
     },
 }
