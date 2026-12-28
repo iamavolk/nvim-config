@@ -5,10 +5,14 @@
 
 local set = vim.keymap.set
 
+vim.keymap.del({"i", "s"}, "<Tab>")
+
 set("n", "<C-s><C-x>", "<cmd>source %<CR>")
 set("n", "<Space>x", ":.lua<CR>")
 set("v", "<Space>x", ":lua<CR>")
+
 set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
+
 set("n", "<leader>jj", function()
     if not vim.g.day then
         vim.cmd.colorscheme("koda-light")
@@ -19,24 +23,25 @@ set("n", "<leader>jj", function()
     end
 end, { desc = "" })
 
-set("n", "<A-n>", ":cnext<CR>", { desc = "Quickfix navigation" })
-set("n", "<A-p>", ":cprev<CR>", { desc = "Quickfix navigation" })
-set("t", "<Esc>", "<C-\\><C-n>")
+-- set("n", "<A-n>", ":cnext<CR>", { desc = "Quickfix navigation" })
+-- set("n", "<A-p>", ":cprev<CR>", { desc = "Quickfix navigation" })
+set("t", "<Esc>", "<C-\\><C-n>", { desc = "Back to normal mode in terminal" })
 set("n", "<C-w><C-t>", ":tabnew<CR>", { desc = "New tab" })
 set({ "n", "o" }, ")", "gt", { desc = "Next tab" })
 set({ "n", "o" }, "(", "gT", { desc = "Prev tab" })
 
-set({"n"}, "<C-x><C-m>", function()
+set("n", "<C-x><C-m>", function()
     vim.ui.select({"Yes", "No"}, { prompt = "Save current view?" }, function(choice)
         if choice == "Yes" then vim.cmd("mkview") end
     end)
 end, { desc = "Save/Overwrite view" })
-set({"n"}, "<C-x><C-l>", ":loadview<CR>", { desc = "Load view" })
+
+set("n", "<C-x><C-l>", ":loadview<CR>", { desc = "Load view" })
 
 set("i", "<C-Backspace>", "<C-w>", { desc = "" })
 set("i", "<C-Space>", "<Space>", { desc = "This has to do with keyd daemon quirks" })
-set("i", "<C-a>", "<C-Left>", { desc = "Move left by word w/o leaving Insert Mode" })
 
+set("i", "<C-a>", "<C-Left>", { desc = "Move left by word w/o leaving Insert Mode" })
 set("i", "<C-e>", function()
     local row, col = unpack(vim.api.nvim_win_get_cursor(0))
     local line = vim.api.nvim_get_current_line()
@@ -69,15 +74,15 @@ set("i", "<C-e>", function()
 end, { desc = "Makes moving by word ergonomic in practice" })
 
 
-set("n", "<leader>a", "<C-^>", { desc = "test alternate buffer" })
-set("n", "<C-x><C-s>", vim.cmd.update, { desc = "Save to same file" })
+set("n", "<leader>a", "<C-^>", { desc = "Alternate buffer" })
+set("n", "<C-x><C-s>", vim.cmd.update, { desc = "Save buffer to file" })
 set("n", "<C-q><C-q>", ":qall!<CR>", { desc = "Exit all, ignore changes" })
 
--- Helix-aligned bindings
-set("n", ">", ">>", {})
-set("n", "<", "<<", {})
-set({ "n", "x", "o" }, "l", "^", { desc = "" })
-set({ "n", "x", "o" }, "L", "$", { desc = "" })
+-- Helix-inspired keybindings
+set("n", ">", ">>", { desc = "Shift right" })
+set("n", "<", "<<", { desc = "Shift left" })
+set({ "n", "x", "o" }, "l", "^", { desc = "Goto line beginning" })
+set({ "n", "x", "o" }, "<leader>l", "$", { desc = "Goto line end" })
 set({ "n", "x", "o" }, "ge", "Gzz", { desc = "Goto last line and center the view" })
 
 -- Move split windows around
@@ -95,26 +100,6 @@ end, { desc = "Toggle relative line numbers" })
 
 set("n", "<leader>u", "gUaw", { desc = "Fast Uppercase per word" })
 set("v", "<leader>u", "gU", { desc = "Fast Uppercase per selection" })
-
-set("n", "<C-l>", function()
-    local top = vim.fn.line("w0")
-    local bottom = vim.fn.line("w$")
-    local mid = math.floor((bottom + top) / 2)
-
-    --@param line: number
-    local set_current_line = function(line)
-        local curr_col = vim.api.nvim_win_get_cursor(0)[2]
-        vim.api.nvim_win_set_cursor(0, { line, curr_col })
-    end
-
-    local offset = vim.wo.scrolloff
-    local curr_line = vim.fn.line(".")
-    local new_line = (bottom <= offset and bottom)
-        or (curr_line == bottom - offset and top + offset)
-        or (curr_line >= mid and bottom - offset)
-        or mid
-    set_current_line(new_line)
-end, { desc = "Emacs-like window cycling" })
 
 set("n", "<A-l>", function()
     local t = vim.api.nvim_get_current_line()
@@ -141,29 +126,12 @@ set("n", "<C-f>", function()
         vim.cmd("close")
     else
         vim.api.nvim_feedkeys(":" .. vim.api.nvim_replace_termcodes("<C-f>", true, false, true), "n", false)
-        vim.schedule(function()
-            vim.cmd("resize 25")
-        end)
     end
-end, { desc = "Treat cmd line as a first-class citizen", noremap = true, silent = true })
+end, { desc = "Ivy-style cmd line popup", noremap = true, silent = true })
 
 set("n", "<leader>e", function()
-    vim.diagnostic.open_float({
-        border = "rounded",
-        header = "",
-        prefix = "",
-    })
-end, { desc = "On-demand diagnostic popup" })
-
-set("n", "<leader>m", function()
-    require("telescope.builtin").marks({
-        layout_strategy = "center",
-        layout_config = {
-            width = 0.5,
-            height = 0.4,
-        },
-    })
-end, { desc = "A more detailed view of the currently set marks" })
+    vim.diagnostic.open_float({ border = "rounded", header = "", prefix = "" })
+end, { desc = "Diag popop while cursor is on error" })
 
 set("n", "<leader>k", function()
     vim.api.nvim_set_hl(0, "HoverBoard", { fg = "#aaaaaa" })
@@ -182,40 +150,41 @@ set("n", "<leader>k", function()
     })
 end, { desc = "Hover with border" })
 
-set("n", "<leader>d", function()
+set("n", "<leader><leader>d", function()
     local config = vim.diagnostic.config()
     vim.diagnostic.config({
         virtual_text = not config.virtual_text and {
             prefix = " 󰃤",
         },
     })
-end, { desc = "Toggle pollution of buffer with existing diag msgs" })
+end, { desc = "Toggle diag msg visibility across entire buffer" })
 
-set("n", "<leader>zz", ":VimadeToggle<CR>", { desc = "[T]oggle [V]imade (window tint)" })
+set("n", "<leader><leader>z", ":VimadeToggle<CR>", { desc = "[T]oggle [V]imade (window tint)" })
 
+-------------------------------------------
+-- Surround
+-------------------------------------------
 set("n", "kd", "<Plug>(nvim-surround-delete)", {
-    desc = "Delete a surrounding pair",
+    desc = "Delete surrounding pair",
 })
 set("n", "ks", "<Plug>(nvim-surround-change)", {
-    desc = "Change a surrounding pair",
+    desc = "Change surrounding pair",
 })
 set("x", "k", "<Plug>(nvim-surround-visual)", {
-    desc = "Add a surrounding pair around a visual selection",
+    desc = "Add surrounding pair around visual selection",
 })
+-------------------------------------------
 
 set("i", "<C-l>", function()
     local row, _ = unpack(vim.api.nvim_win_get_cursor(0))
     vim.api.nvim_buf_set_lines(0, row, row, false, { "" })
 end, { desc = "Same as ]<Space> but in Insert mode" })
 
-set("i", "<A-l>", function()
-    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-    vim.api.nvim_buf_set_lines(0, row - 1, row - 1, false, { "" })
-end, { desc = "Same as [<Space> but in Insert mode" })
+set("n", "<C-x><C-x>", "<C-x>", { desc = "Num decrease" })
 
-set("n", "<C-x><C-x>", "<C-x>", {})
-
--- Rudimentary TSTree navigation
+-------------------------------------------
+-- TSTree navigation
+-------------------------------------------
 set("n", "<A-a>", function()
     if vim.fn.getcmdwintype() == ":" then
         vim.api.nvim_feedkeys("\r", "n", false)
@@ -259,19 +228,35 @@ end, {})
 set("v", "<A-b>", function()
     vim.api.nvim_feedkeys("[N", "v", false)
 end, {})
+-------------------------------------------
 
-vim.keymap.del({"i", "s"}, "<Tab>")
-
-set("i", "<C-i>", "<Tab>", { desc = "" })
+set("i", "<C-i>", "<Tab>", { desc = "Quasi-Tab while at Insert" })
 
 set("n", "<leader><leader>n", function ()
     vim.diagnostic.jump({count = 1})
-end, { desc = "" })
+end, { desc = "Jump to next Warning/Error" })
 
 set("n", "<leader><leader>p", function ()
     vim.diagnostic.jump({count = -1})
-end, { desc = "" })
+end, { desc = "Jump to prev Warning/Error" })
 
 set("n", "<C-m><C-d>", function ()
     require("render-markdown").toggle()
-end, { desc = "TODO" })
+end, { desc = "Toggle Markdown rendering" })
+
+set("n", "<leader>jrn", function()
+  local count = tonumber(vim.fn.input("Count: "))
+  local min = tonumber(vim.fn.input("Min: "))
+  local max = tonumber(vim.fn.input("Max: "))
+
+  if (not count) or (not min) or (not max) then return end
+
+  local values = {}
+  for i = 1, count do
+    values[i] = tostring(math.random(min, max))
+  end
+
+  vim.api.nvim_put({ table.concat(values, ", ") }, "c", true, true)
+end, { desc = "Insert N random numbers" })
+
+set("n", "-", "'", { desc = "Jump to mark" })
